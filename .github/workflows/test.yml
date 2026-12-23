@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: easyfin-test
@@ -71,3 +71,9 @@ jobs:
         with:
           name: bilder
           path: bilder/
+      - name: Bilder in Zweig test-bilder ablegen
+        if: always()
+        run: |
+          cd bilder && git init -q -b test-bilder && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Testbilder"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" test-bilder
