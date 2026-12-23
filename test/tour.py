@@ -29,9 +29,9 @@ tap(I('enter_server_address')); tap(I('address'),1); sh('input text https://demo
 if find(I('add_user_button')): tap(I('add_user_button'),5)
 if find(I('use_credentials')): tap(I('use_credentials'),3)
 tap(I('username'),1); sh('input text demo'); key(4,1,2); shot('login'); tap(I('confirm'),18); shot('home')
-key(20,1,1.5); time.sleep(2); shot('home_medien'); key(20,2,1.5); time.sleep(3); shot('home_unten'); key(19,2,1.5)
-key(22,1); key(23,1,9); shot('filme'); key(22,2); time.sleep(3); shot('filme_reihe1'); key(20,1); time.sleep(2); shot('filme_reihe2'); key(19,1); key(23,1,9); shot('film'); key(20,1,1.5); time.sleep(3); shot('film_besetzung')
-key(4,2,4); key(22,1); key(21,3); key(23,1,9); shot('serien'); key(23,1,9); shot('serie'); key(20,1,1.5); time.sleep(3); shot('serie_staffeln'); key(23,1,9); shot('staffel'); key(23,1,9); shot('folge'); key(23,1,20); shot('player'); key(23,1,2); shot('player_bedienung')
+tap('text="Movies"',2); time.sleep(8); 
+if not find('sorted by'): key(23,1,9)
+shot('oben_links'); key(22,4); time.sleep(3); shot('oben_rechts'); key(20,1); time.sleep(3); shot('mitte_rechts'); key(21,4); time.sleep(3); shot('mitte_links'); key(20,1); time.sleep(3); shot('unten')
 sh('am start -a android.intent.action.MAIN -c android.intent.category.HOME'); time.sleep(6); shot('launcher')
 open('bilder/speicher.txt','w').write(sh(f'dumpsys meminfo {P}')[:3000]+sh(f'dumpsys gfxinfo {P}')[:1500])
 l=adb('logcat','-d').decode(errors='replace'); open('bilder/log.txt','w').write(l[-400000:])

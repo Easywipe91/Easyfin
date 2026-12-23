@@ -26,6 +26,7 @@ jobs:
         run: |
           git clone -q --depth 1 -b "$(cat UPSTREAM)" https://github.com/jellyfin/jellyfin-androidtv upstream
           git -C upstream apply --index ../patches/easyfin.patch
+          sed -i 's/PosterSize.MED)/PosterSize.X_LARGE)/; s/GridDirection.HORIZONTAL)/GridDirection.VERTICAL)/' upstream/app/src/main/java/org/jellyfin/androidtv/preference/LibraryPreferences.kt
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
