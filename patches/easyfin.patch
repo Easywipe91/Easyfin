@@ -403,10 +403,18 @@ index c3f22a1..40e3d72 100644
  )
  
 diff --git a/app/src/main/java/org/jellyfin/androidtv/ui/browsing/BrowseGridFragment.java b/app/src/main/java/org/jellyfin/androidtv/ui/browsing/BrowseGridFragment.java
-index 1349a6d..73a1e49 100644
+index 1349a6d..542405a 100644
 --- a/app/src/main/java/org/jellyfin/androidtv/ui/browsing/BrowseGridFragment.java
 +++ b/app/src/main/java/org/jellyfin/androidtv/ui/browsing/BrowseGridFragment.java
-@@ -246,20 +246,23 @@ public class BrowseGridFragment extends Fragment implements View.OnKeyListener {
+@@ -122,6 +122,7 @@ public class BrowseGridFragment extends Fragment implements View.OnKeyListener {
+     private int mCardsScreenEst = 0;
+     private int mCardsScreenStride = 0;
+     private double mCardFocusScale = 1.15; // 115%, just a default we use the resource card_scale_focus otherwise
++    private final int GRID_SIDE_MARGIN = 28; // dp, free space next to the outer columns in addition to the zoom padding
+     private final int MIN_NUM_CARDS = 5; // minimum number of visible cards we allow, this results in more empty space
+     private final double CARD_SPACING_PCT = 1.0; // 100% expressed as relative to the padding_left/top, which depends on the mCardFocusScale and AspectRatio
+     private final double CARD_SPACING_HORIZONTAL_BANNER_PCT = 0.5; // 50% allow horizontal card overlapping for banners, otherwise spacing is too large
+@@ -246,20 +247,23 @@ public class BrowseGridFragment extends Fragment implements View.OnKeyListener {
  
      private void createGrid() {
          mGridViewHolder = mGridPresenter.onCreateViewHolder(binding.rowsFragment);
@@ -434,6 +442,17 @@ index 1349a6d..73a1e49 100644
          mGridView.setFocusable(true);
          mGridView.setOnUnhandledKeyListener(event -> BrowseGridFragmentHelperKt.moveGridFocus(mGridView, event));
          binding.rowsFragment.removeAllViews();
+@@ -541,7 +545,9 @@ public class BrowseGridFragment extends Fragment implements View.OnKeyListener {
+             }
+ 
+             double wastedSpacePct = paddingPct + spacingPct;
+-            double usableCardSpace = mGridWidth / (1.0 + wastedSpacePct); // decrease size
++            // Easyfin: keep a margin on both sides so the zoomed card and its border stay on screen
++            int usableGridWidth = mGridWidth - (2 * GRID_SIDE_MARGIN);
++            double usableCardSpace = usableGridWidth / (1.0 + wastedSpacePct); // decrease size
+             double cardWidth = usableCardSpace / numCols;
+ 
+             // fix any rounding errors and make pixel perfect
 diff --git a/app/src/main/java/org/jellyfin/androidtv/ui/composable/AsyncImage.kt b/app/src/main/java/org/jellyfin/androidtv/ui/composable/AsyncImage.kt
 index 96be13e..292f344 100644
 --- a/app/src/main/java/org/jellyfin/androidtv/ui/composable/AsyncImage.kt
