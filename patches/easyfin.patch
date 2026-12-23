@@ -57,6 +57,19 @@ index 480116e..74cd915 100644
  
  tasks.register("versionTxt") {
  	val path = layout.buildDirectory.asFile.get().resolve("version.txt")
+diff --git a/app/src/debug/res/values/logo.xml b/app/src/debug/res/values/logo.xml
+deleted file mode 100644
+index 60f1bea..0000000
+--- a/app/src/debug/res/values/logo.xml
++++ /dev/null
+@@ -1,7 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<resources>
+-    <color name="logo_gradient_start">#F2364D</color>
+-    <color name="logo_gradient_stop">#FDC92F</color>
+-    <color name="logo_background">#0A0A0A</color>
+-    <color name="logo_text">#FFFFFF</color>
+-</resources>
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
 index 9cd68ca..e8b6be5 100644
 --- a/app/src/main/AndroidManifest.xml
@@ -449,10 +462,10 @@ index c3ee2ab..a15d281 100644
  	}
 diff --git a/app/src/main/java/org/jellyfin/androidtv/ui/home/EasyfinHomeRowPresenter.kt b/app/src/main/java/org/jellyfin/androidtv/ui/home/EasyfinHomeRowPresenter.kt
 new file mode 100644
-index 0000000..c3906b5
+index 0000000..c8cb4e5
 --- /dev/null
 +++ b/app/src/main/java/org/jellyfin/androidtv/ui/home/EasyfinHomeRowPresenter.kt
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,67 @@
 +package org.jellyfin.androidtv.ui.home
 +
 +import android.graphics.Canvas
@@ -480,7 +493,14 @@ index 0000000..c3906b5
 +		super.onBindRowViewHolder(holder, item)
 +
 +		val container = holder.view?.parent as? View ?: return
-+		if (container.background !is RowBandDrawable) container.background = RowBandDrawable(container.resources.displayMetrics.density)
++		val density = container.resources.displayMetrics.density
++		if (container.background !is RowBandDrawable) container.background = RowBandDrawable(density)
++
++		// Keep the title clear of the band edge and of the zoomed card below it
++		container.setPadding(container.paddingLeft, (10 * density).toInt(), container.paddingRight, container.paddingBottom)
++		holder.headerViewHolder?.view?.let { header ->
++			header.setPadding(header.paddingLeft, header.paddingTop, header.paddingRight, (6 * density).toInt())
++		}
 +	}
 +}
 +
@@ -668,6 +688,58 @@ index cd41254..e570ae4 100644
  		AppTheme.DARK -> R.style.Theme_Jellyfin
  		AppTheme.EMERALD -> R.style.Theme_Jellyfin_Emerald
  		AppTheme.MUTED_PURPLE -> R.style.Theme_Jellyfin_MutedPurple
+diff --git a/app/src/main/res/drawable-v24/app_logo.xml b/app/src/main/res/drawable-v24/app_logo.xml
+deleted file mode 100644
+index 120c933..0000000
+--- a/app/src/main/res/drawable-v24/app_logo.xml
++++ /dev/null
+@@ -1,46 +0,0 @@
+-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+-    xmlns:aapt="http://schemas.android.com/aapt"
+-    android:width="252dp"
+-    android:height="72dp"
+-    android:viewportWidth="252"
+-    android:viewportHeight="72">
+-    <path android:pathData="M24.71,49.16c-1.55,-3.12 8.63,-21.57 11.79,-21.57 3.17,0 13.32,18.49 11.79,21.57 -1.53,3.08 -22.02,3.12 -23.58,0z">
+-        <aapt:attr name="android:fillColor">
+-            <gradient
+-                android:endX="72.5"
+-                android:endY="63"
+-                android:startX="12.5"
+-                android:startY="30"
+-                android:tileMode="clamp">
+-                <item
+-                    android:color="@color/logo_gradient_start"
+-                    android:offset="0" />
+-                <item
+-                    android:color="@color/logo_gradient_stop"
+-                    android:offset="1" />
+-            </gradient>
+-        </aapt:attr>
+-    </path>
+-    <path
+-        android:fillType="evenOdd"
+-        android:pathData="M0.98,65C-3.69,55.61 26.98,0 36.5,0c9.53,0 40.15,55.71 35.53,65s-66.37,9.39 -71.04,0m12.26,-8.15c3.07,6.15 43.52,6.08 46.55,0 3.03,-6.09 -17.03,-42.59 -23.27,-42.59S10.17,50.69 13.23,56.85z">
+-        <aapt:attr name="android:fillColor">
+-            <gradient
+-                android:endX="72.5"
+-                android:endY="63"
+-                android:startX="12.5"
+-                android:startY="30"
+-                android:tileMode="clamp">
+-                <item
+-                    android:color="@color/logo_gradient_start"
+-                    android:offset="0" />
+-                <item
+-                    android:color="@color/logo_gradient_stop"
+-                    android:offset="1" />
+-            </gradient>
+-        </aapt:attr>
+-    </path>
+-    <path
+-        android:fillColor="#FFF"
+-        android:pathData="M143.24,14.25c-0.28,0 -0.42,0 -0.52,0.05a0.5,0.5 0,0 0,-0.22 0.22c-0.05,0.11 -0.05,0.25 -0.05,0.53L142.44,55.2c0,0.28 0,0.42 0.05,0.53 0.05,0.09 0.13,0.17 0.22,0.22 0.11,0.05 0.25,0.05 0.53,0.05h5.63c0.28,0 0.42,-0 0.53,-0.05a0.5,0.5 0,0 0,0.22 -0.22c0.05,-0.11 0.05,-0.25 0.05,-0.53L149.67,15.06c0,-0.28 0,-0.42 -0.05,-0.53a0.5,0.5 0,0 0,-0.22 -0.22c-0.11,-0.05 -0.25,-0.05 -0.53,-0.05zM154.86,14.25c-0.28,0 -0.42,0 -0.53,0.05a0.5,0.5 0,0 0,-0.22 0.22c-0.05,0.11 -0.05,0.25 -0.05,0.53L154.06,55.2c0,0.28 0,0.42 0.05,0.53 0.05,0.09 0.12,0.17 0.22,0.22 0.11,0.05 0.25,0.05 0.53,0.05h5.62c0.28,0 0.42,-0 0.53,-0.05a0.5,0.5 0,0 0,0.22 -0.22c0.05,-0.11 0.05,-0.25 0.05,-0.53L161.28,15.06c0,-0.28 0,-0.42 -0.05,-0.53a0.5,0.5 0,0 0,-0.22 -0.22c-0.11,-0.05 -0.25,-0.05 -0.53,-0.05zM208.55,14.25q-5.18,0 -8.27,2.81 -3.09,2.81 -3.09,7.94L197.19,26h-10.17c-0.3,0 -0.45,0 -0.58,0.05a0.75,0.75 0,0 0,-0.29 0.21c-0.09,0.1 -0.14,0.24 -0.25,0.52l-7.43,19.9 -7.48,-19.9c-0.1,-0.28 -0.16,-0.42 -0.25,-0.52a0.76,0.76 0,0 0,-0.3 -0.2c-0.13,-0.05 -0.28,-0.05 -0.58,-0.05h-5.77c-0.39,0 -0.59,0 -0.72,0.08a0.5,0.5 0,0 0,-0.21 0.31c-0.03,0.15 0.04,0.33 0.19,0.7L174.78,56l-0.66,1.6q-0.88,1.87 -2.04,3.03 -1.1,1.16 -3.58,1.16 -0.88,0 -1.88,-0.17a13,13 0,0 1,-0.73 -0.1c-0.39,-0.06 -0.58,-0.1 -0.71,-0.05a0.47,0.47 0,0 0,-0.26 0.22c-0.07,0.12 -0.07,0.3 -0.07,0.66v4.33c0,0.24 0,0.37 0.05,0.48a0.74,0.74 0,0 0,0.19 0.27c0.09,0.08 0.19,0.12 0.39,0.18a8,8 0,0 0,1.47 0.35q1.16,0.22 2.37,0.22 4.24,0 7.06,-2.43 2.87,-2.37 4.58,-6.73l10.52,-26.58h5.72v22.75c0,0.28 0,0.42 0.05,0.53a0.5,0.5 0,0 0,0.22 0.22c0.11,0.05 0.25,0.05 0.52,0.05h5.63c0.28,0 0.42,-0 0.53,-0.05a0.5,0.5 0,0 0,0.22 -0.22c0.05,-0.11 0.05,-0.25 0.05,-0.53L204.42,32.45h5.87c0.28,0 0.42,0 0.52,-0.05a0.5,0.5 0,0 0,0.22 -0.22c0.05,-0.11 0.05,-0.25 0.05,-0.53L211.09,26.8c0,-0.28 0,-0.42 -0.05,-0.53a0.5,0.5 0,0 0,-0.22 -0.22c-0.11,-0.05 -0.25,-0.05 -0.52,-0.05h-5.87v-0.99q0,-2.26 1.32,-3.31 1.38,-1.1 3.75,-1.1 0.46,0 0.94,0.05c0.34,0.03 0.52,0.05 0.63,-0a0.48,0.48 0,0 0,0.24 -0.22c0.06,-0.11 0.06,-0.28 0.06,-0.6v-4.43c0,-0.3 0,-0.46 -0.06,-0.59a0.7,0.7 0,0 0,-0.25 -0.29c-0.12,-0.08 -0.26,-0.1 -0.54,-0.13a14,14 0,0 0,-1.97 -0.13zM99.46,14.92c-0.28,0 -0.42,0 -0.53,0.05a0.5,0.5 0,0 0,-0.22 0.22c-0.05,0.11 -0.05,0.25 -0.05,0.52v27.82q0,2.54 -1.6,4.08 -1.54,1.49 -4.19,1.49h-1.57c-0.28,0 -0.42,0 -0.53,0.05a0.5,0.5 0,0 0,-0.22 0.22c-0.05,0.11 -0.05,0.25 -0.05,0.53v5.29c0,0.28 0,0.42 0.05,0.53a0.5,0.5 0,0 0,0.22 0.22c0.11,0.05 0.25,0.05 0.53,0.05h1.57q4.08,0 7.06,-1.6 3.03,-1.6 4.63,-4.47 1.65,-2.87 1.66,-6.67L106.22,15.72c0,-0.28 -0,-0.42 -0.06,-0.53a0.5,0.5 0,0 0,-0.22 -0.22c-0.11,-0.05 -0.25,-0.05 -0.53,-0.05zM213.99,14.92c-0.16,0 -0.26,0.01 -0.34,0.05a0.5,0.5 0,0 0,-0.22 0.22c-0.05,0.11 -0.05,0.25 -0.05,0.52v6.12c0,0.28 0,0.42 0.05,0.53a0.5,0.5 0,0 0,0.22 0.22c0.11,0.05 0.25,0.05 0.53,0.05h5.63c0.28,0 0.42,0 0.52,-0.05a0.5,0.5 0,0 0,0.22 -0.22c0.05,-0.11 0.05,-0.25 0.05,-0.53v-6.12c0,-0.28 0,-0.42 -0.05,-0.52a0.5,0.5 0,0 0,-0.22 -0.22c-0.11,-0.05 -0.25,-0.05 -0.52,-0.05zM124.56,25.34q-4.19,0 -7.61,2.04 -3.36,2.04 -5.35,5.57 -1.93,3.47 -1.93,8 0,4.36 1.93,7.94c1.93,3.59 3.09,4.28 5.4,5.68q3.47,2.1 8.11,2.1 4.58,0 8,-2.04 3.09,-1.87 4.53,-4.61c0.11,-0.22 0.17,-0.33 0.17,-0.45a0.53,0.53 0,0 0,-0.1 -0.3c-0.07,-0.1 -0.19,-0.16 -0.43,-0.27l-4.27,-2.09c-0.31,-0.15 -0.47,-0.23 -0.61,-0.24a0.6,0.6 0,0 0,-0.35 0.08c-0.12,0.07 -0.24,0.22 -0.48,0.54a8.2,8.2 0,0 1,-2.21 1.99q-1.71,1.05 -4.19,1.05 -3.26,0 -5.46,-1.98 -2.2,-1.99 -2.54,-5.3h21.06c0.2,0 0.3,0 0.39,-0.04a0.55,0.55 0,0 0,0.21 -0.17c0.06,-0.08 0.08,-0.17 0.12,-0.33q0.09,-0.39 0.12,-0.84 0.11,-0.83 0.11,-1.65 0,-4.03 -1.71,-7.33t-4.96,-5.3q-3.26,-2.04 -7.94,-2.04m115.64,0q-2.81,0 -5.07,1.1a7.9,7.9 0,0 0,-3.42 3.25L231.71,26.8c0,-0.28 0,-0.42 -0.05,-0.53a0.5,0.5 0,0 0,-0.22 -0.22c-0.11,-0.05 -0.25,-0.05 -0.53,-0.05h-5.18c-0.28,0 -0.42,0 -0.53,0.05a0.5,0.5 0,0 0,-0.22 0.22c-0.05,0.11 -0.05,0.25 -0.05,0.53v28.4c0,0.28 0,0.42 0.05,0.53a0.5,0.5 0,0 0,0.22 0.22c0.11,0.05 0.25,0.05 0.53,0.05h5.62c0.28,0 0.42,0 0.53,-0.05a0.5,0.5 0,0 0,0.22 -0.22c0.05,-0.11 0.05,-0.25 0.05,-0.53v-16.79q0,-2.92 1.65,-4.69 1.71,-1.77 4.41,-1.77 2.7,0 4.36,1.77 1.71,1.71 1.71,4.69v16.79c0,0.28 -0,0.42 0.05,0.53a0.5,0.5 0,0 0,0.22 0.22c0.11,0.05 0.25,0.05 0.53,0.05h5.63c0.28,0 0.42,0 0.53,-0.05a0.5,0.5 0,0 0,0.22 -0.22c0.05,-0.11 0.06,-0.25 0.06,-0.53v-18.5q-0,-3.37 -1.44,-5.9a10.1,10.1 0,0 0,-4.03 -4.03q-2.54,-1.43 -5.85,-1.43M214.18,26c-0.28,0 -0.42,0 -0.53,0.05a0.5,0.5 0,0 0,-0.22 0.22c-0.05,0.11 -0.05,0.25 -0.05,0.53v28.4c0,0.28 0,0.42 0.05,0.53a0.5,0.5 0,0 0,0.22 0.22c0.11,0.05 0.25,0.05 0.53,0.05h5.63c0.28,0 0.42,0 0.52,-0.05a0.5,0.5 0,0 0,0.22 -0.22c0.05,-0.11 0.05,-0.25 0.05,-0.53L220.61,26.8c0,-0.28 0,-0.42 -0.05,-0.53a0.5,0.5 0,0 0,-0.22 -0.22c-0.11,-0.05 -0.25,-0.05 -0.53,-0.05zM124.56,31.3q2.87,0 4.74,1.76 1.93,1.71 2.15,4.47h-14.12q0.61,-2.98 2.54,-4.58 1.99,-1.65 4.69,-1.65" />
+-</vector>
 diff --git a/app/src/main/res/drawable/app_banner_background.xml b/app/src/main/res/drawable/app_banner_background.xml
 index 7feebca..160ca88 100644
 --- a/app/src/main/res/drawable/app_banner_background.xml
@@ -12463,6 +12535,19 @@ zu(6X4ZbA`Bn(i@&N(E5O@Nho1;5-Yrm|&sB5R*k6`yp;z5arqNn2P!M`og5|$xOdw
 z8hHn0l4J%*(}#p<)5>B^CXV#qz2g5x>iD12|LQCMr@-?6puYTH63YKWZ>!;|1RVR!
 WdZP7IDggih0DxpwWoo5NLjMOw*s3-F
 
+diff --git a/app/src/main/res/values-de/strings.xml b/app/src/main/res/values-de/strings.xml
+index 1529490..4d96f53 100644
+--- a/app/src/main/res/values-de/strings.xml
++++ b/app/src/main/res/values-de/strings.xml
+@@ -316,7 +316,7 @@
+     <string name="no_user_warning">Wir konnten keine Konten finden!
+ \nFüge ein neues Konto hinzu, indem du auf die Schaltfläche \"Konto hinzufügen\" drückst.</string>
+     <string name="welcome_content">Verbinde dich mit deinem Server, um loszulegen.</string>
+-    <string name="welcome_title">Willkommen bei Jellyfin!</string>
++    <string name="welcome_title">Willkommen bei Easyfin!</string>
+     <string name="saved_servers">Gespeicherte Server</string>
+     <string name="lbl_next_up_minimal">Ohne Vorschaubild</string>
+     <string name="lbl_next_up_extended">Mit Vorschaubild</string>
 diff --git a/app/src/main/res/values/colors.xml b/app/src/main/res/values/colors.xml
 index 54b5432..acf3b58 100644
 --- a/app/src/main/res/values/colors.xml
@@ -12494,7 +12579,7 @@ index 108f73a..6e96ff1 100644
      <color name="logo_text">#FFFFFF</color>
  </resources>
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index 123b301..32e2536 100644
+index 123b301..5a440b8 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
 @@ -1,7 +1,8 @@
@@ -12508,6 +12593,15 @@ index 123b301..32e2536 100644
      <string name="video_error_unknown_error">Failed to load video</string>
      <string name="loading">Loading…</string>
      <string name="btn_cancel">Cancel</string>
+@@ -378,7 +379,7 @@
+     <string name="no_network_permissions">Jellyfin requires network permissions to function</string>
+     <string name="press_to_close">Press to close</string>
+     <string name="saved_servers">Saved servers</string>
+-    <string name="welcome_title">Welcome to Jellyfin!</string>
++    <string name="welcome_title">Welcome to Easyfin!</string>
+     <string name="welcome_content">Connect to your server to get started.</string>
+     <string name="no_user_warning">We couldn\'t find any accounts!\nAdd a new account by pressing the \"Add account\" button.</string>
+     <string name="who_is_watching">Who\'s watching?</string>
 diff --git a/app/src/main/res/values/styles.xml b/app/src/main/res/values/styles.xml
 index 4a8cda1..630e44d 100644
 --- a/app/src/main/res/values/styles.xml
