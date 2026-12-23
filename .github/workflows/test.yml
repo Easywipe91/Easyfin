@@ -1,0 +1,73 @@
+name: Easyfin testen
+
+on:
+  push:
+    branches: [test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: easyfin-test
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: APK
+    runs-on: ubuntu-latest
+    env:
+      EASYFIN_KEY: ${{ secrets.EASYFIN_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Offizielle App holen und Easyfin-Änderungen einspielen
+        run: |
+          git clone -q --depth 1 -b "$(cat UPSTREAM)" https://github.com/jellyfin/jellyfin-androidtv upstream
+          git -C upstream apply --index ../patches/easyfin.patch
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      - name: Bauen
+        working-directory: upstream
+        run: |
+          mkdir -p ../out
+          V=$(cat ../VERSION)
+          if [ -n "$EASYFIN_KEY" ]; then
+            printf %s "$EASYFIN_KEY" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/easyfin.p12"
+            ./gradlew :app:assembleRelease -Pjellyfin.version="$V" -Peasyfin.abi=x86 \
+              -Pkeystore.file="$RUNNER_TEMP/easyfin.p12" -Pkeystore.password=easyfin \
+              -Psigning.key.alias=easyfin -Psigning.key.password=easyfin
+            cp app/build/outputs/apk/release/*.apk ../out/Easyfin.apk
+          else
+            echo "::warning::Secret EASYFIN_KEY fehlt - es wird nur eine Testversion gebaut"
+            ./gradlew :app:assembleDebug -Pjellyfin.version="$V" -Peasyfin.abi=x86
+            cp app/build/outputs/apk/debug/*.apk ../out/Easyfin-Test.apk
+          fi
+          ls -lh ../out | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: KVM freigeben
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Rundgang im Android-TV-Emulator
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          profile: tv_1080p
+          ram-size: 2048M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: cp out/*.apk Easyfin.apk && python3 test/tour.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: bilder
+          path: bilder/
